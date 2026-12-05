@@ -85,8 +85,14 @@ cargo doc --no-deps
 
 ## Licence
 
+Copyright 2026 illyacordoba and Foneet.
+
 Apache-2.0, see [LICENSE](LICENSE). If you redistribute Backstage or a product that includes it, pass
 on the [NOTICE](NOTICE) file as section 4(d) of the licence asks: in your own NOTICE file, your
 documentation, or your credits.
+
+Backstage is provided "as is", without warranty of any kind, and the authors are not liable for
+any damages from its use; see sections 7 and 8 of the licence. Test it with your own setup before
+relying on it in a live show.
 
 Outside contributions will open once a contributor agreement is in place.
