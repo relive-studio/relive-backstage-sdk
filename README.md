@@ -14,7 +14,7 @@ mixes cues or clips in real time.
 - **Real-time safe:** nothing on the audio path allocates, locks or blocks. Denormals are flushed in
   hardware where the CPU supports it, and in software everywhere.
 - **Same output at any block size**, from 1 to 8192 frames.
-- No dependencies. Tested on Windows and Linux.
+- No dependencies. Tested on Linux, Windows and macOS.
 
 Status: 0.1, not yet on crates.io. The API may change before 1.0.
 
