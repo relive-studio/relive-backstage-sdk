@@ -119,7 +119,8 @@ CI builds and tests every change on Linux and Windows (x86-64) and on macOS (App
 `tests/chain.rs` checks the whole chain (clicks, block-size independence, silence), and
 `tests/realtime.rs` checks the real-time rules. Before sending a change, also run
 `cargo fmt --check` and `cargo clippy --all-targets`. Contributors and coding agents: read
-[AGENTS.md](AGENTS.md) first.
+[AGENTS.md](AGENTS.md) first. It says where to look for each task, the rules for changes, and how
+to integrate Backstage into a player. Claude Code reads it through [CLAUDE.md](CLAUDE.md).
 
 ## Contributors
 
