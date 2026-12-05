@@ -410,7 +410,9 @@ mod tests {
         let mut e = Echo::new(48_000.0, 300.0, 0.7, 0.0);
         assert!(e.is_asleep());
         let mut seed = 7;
-        let mut block: Vec<Frame> = (0..1024).map(|_| [noise(&mut seed), noise(&mut seed)]).collect();
+        let mut block: Vec<Frame> = (0..1024)
+            .map(|_| [noise(&mut seed), noise(&mut seed)])
+            .collect();
         let orig = block.clone();
         e.process(&mut block);
         assert_eq!(block, orig);

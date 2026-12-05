@@ -22,7 +22,9 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use relive_backstage::{CueEffects, CueParams, DenormalGuard, FadeCurve, Frame, GainPan, SharedCueParams};
+use relive_backstage::{
+    CueEffects, CueParams, DenormalGuard, FadeCurve, Frame, GainPan, SharedCueParams,
+};
 
 struct CountingAlloc;
 
@@ -96,7 +98,11 @@ fn audio_path_never_allocates() {
             gp.set_volume_gain(0.5 + 0.5 * t.sin().abs());
             gp.set_pan(t.cos());
             if b % 400 == 0 {
-                gp.start_fade(if b % 800 == 0 { 0.2 } else { 1.0 }, 300.0, FadeCurve::Decibel);
+                gp.start_fade(
+                    if b % 800 == 0 { 0.2 } else { 1.0 },
+                    300.0,
+                    FadeCurve::Decibel,
+                );
             }
             fx.process(&mut block);
             gp.process(&mut block);
@@ -104,5 +110,9 @@ fn audio_path_never_allocates() {
         ARMED.with(|a| a.set(false));
     }
 
-    assert_eq!(ARMED_ALLOCS.load(Ordering::Relaxed), 0, "allocation on the audio path");
+    assert_eq!(
+        ARMED_ALLOCS.load(Ordering::Relaxed),
+        0,
+        "allocation on the audio path"
+    );
 }

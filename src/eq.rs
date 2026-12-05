@@ -156,8 +156,7 @@ impl BandDesign {
                 a2 = 1.0 - alpha / a;
             }
             BandKind::LowShelf | BandKind::HighShelf => {
-                let alpha =
-                    sinw / 2.0 * ((a + 1.0 / a) * (1.0 / self.param - 1.0) + 2.0).sqrt();
+                let alpha = sinw / 2.0 * ((a + 1.0 / a) * (1.0 / self.param - 1.0) + 2.0).sqrt();
                 let k = 2.0 * a.sqrt() * alpha;
                 let ap1 = a + 1.0;
                 let am1 = a - 1.0;
@@ -392,7 +391,8 @@ impl ThreeBandEq {
                     [block[0][ch] as f64, self.history[ch][0]]
                 };
             }
-            self.clock = (self.clock + (n % EQ_UPDATE_INTERVAL as usize) as u32) % EQ_UPDATE_INTERVAL;
+            self.clock =
+                (self.clock + (n % EQ_UPDATE_INTERVAL as usize) as u32) % EQ_UPDATE_INTERVAL;
             return;
         }
 
@@ -500,7 +500,9 @@ mod tests {
     fn flat_eq_is_bypassed_and_transparent() {
         let mut eq = ThreeBandEq::new(48_000.0, [0.0; 3]);
         assert!(eq.is_bypassed());
-        let mut block: Vec<Frame> = (0..256).map(|i| [(i as f32).sin(), (i as f32).cos()]).collect();
+        let mut block: Vec<Frame> = (0..256)
+            .map(|i| [(i as f32).sin(), (i as f32).cos()])
+            .collect();
         let orig = block.clone();
         eq.process(&mut block);
         assert_eq!(block, orig);
@@ -561,7 +563,11 @@ mod tests {
             }
             out
         };
-        let max_step = |v: &[f32]| v.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max);
+        let max_step = |v: &[f32]| {
+            v.windows(2)
+                .map(|w| (w[1] - w[0]).abs())
+                .fold(0.0, f32::max)
+        };
         let steady = render(false);
         let moving = render(true);
         assert!(moving.iter().all(|v| v.is_finite()));

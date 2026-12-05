@@ -153,7 +153,8 @@ impl GainPan {
 
     /// Like [`start_fade`](Self::start_fade) with a length in samples.
     pub fn start_fade_samples(&mut self, target_gain: f32, samples: u32, curve: FadeCurve) {
-        self.fade.restart_with_kind(curve.kind(), target_gain, samples);
+        self.fade
+            .restart_with_kind(curve.kind(), target_gain, samples);
     }
 
     /// Set the fade gain at once, with no ramp (cue start, R7).
@@ -284,7 +285,9 @@ mod tests {
             if b == 20 {
                 gp.set_volume_gain(0.0);
             }
-            let mut block: Vec<Frame> = (0..256).map(|i| [((b * 256 + i) as f32 * w).sin(); 2]).collect();
+            let mut block: Vec<Frame> = (0..256)
+                .map(|i| [((b * 256 + i) as f32 * w).sin(); 2])
+                .collect();
             gp.process(&mut block);
             for f in &block {
                 max_step = max_step.max((f[0] - prev).abs());

@@ -39,13 +39,20 @@ fn signal(len: usize) -> Vec<Frame> {
 }
 
 fn max_step(v: &[f32]) -> f32 {
-    v.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max)
+    v.windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max)
 }
 
 /// Run `input` through a cue in blocks of `bs`, applying parameter changes at
 /// fixed sample positions (blocks are split there, as a host would for an
 /// event inside a block).
-fn render(input: &[Frame], bs: usize, events: &[(usize, CueParams)], start: &CueParams) -> Vec<Frame> {
+fn render(
+    input: &[Frame],
+    bs: usize,
+    events: &[(usize, CueParams)],
+    start: &CueParams,
+) -> Vec<Frame> {
     let mut fx = CueEffects::new(FS, start);
     let mut gp = GainPan::new(FS, 1.0, 0.0);
     let mut out = input.to_vec();
@@ -197,7 +204,9 @@ fn fade_out_silences_effect_tails() {
     }
     let fade_len = 96_000;
     assert!(out[fade_len - 2][0] != 0.0 || out[fade_len - 2][1] != 0.0);
-    assert!(out[fade_len - 1..].iter().all(|f| f[0] == 0.0 && f[1] == 0.0));
+    assert!(out[fade_len - 1..]
+        .iter()
+        .all(|f| f[0] == 0.0 && f[1] == 0.0));
     assert!(gp.is_silent());
 }
 
@@ -216,7 +225,9 @@ fn silence_drains_every_state_to_zero() {
     };
     let mut fx = CueEffects::new(FS, &p);
     let mut seed = 1;
-    let mut loud: Vec<Frame> = (0..48_000).map(|_| [noise(&mut seed), noise(&mut seed)]).collect();
+    let mut loud: Vec<Frame> = (0..48_000)
+        .map(|_| [noise(&mut seed), noise(&mut seed)])
+        .collect();
     fx.process(&mut loud);
     let mut block = vec![[0.0f32; 2]; 480];
     for _ in 0..(60 * 100) {
@@ -252,7 +263,10 @@ fn click_check(from: CueParams, to: CueParams) {
     let moving = run(from, Some(to));
     let s = max_step(&moving[25_600..]);
     let bound = 1.25 * steady_a.max(steady_b) + 1e-3;
-    assert!(s <= bound, "moving step {s} > bound {bound} ({from:?} -> {to:?})");
+    assert!(
+        s <= bound,
+        "moving step {s} > bound {bound} ({from:?} -> {to:?})"
+    );
 }
 
 #[test]

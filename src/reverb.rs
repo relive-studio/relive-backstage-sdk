@@ -292,7 +292,9 @@ mod tests {
     fn mix_zero_is_bit_exact() {
         let mut r = Reverb::new(48_000.0, 0.0);
         let mut seed = 11;
-        let mut block: Vec<Frame> = (0..2048).map(|_| [noise(&mut seed), noise(&mut seed)]).collect();
+        let mut block: Vec<Frame> = (0..2048)
+            .map(|_| [noise(&mut seed), noise(&mut seed)])
+            .collect();
         let orig = block.clone();
         r.process(&mut block);
         assert_eq!(block, orig);
@@ -306,7 +308,10 @@ mod tests {
         assert_eq!(r.allpass_lengths()[0], ALLPASS_LENGTHS_44K);
         let r = Reverb::new(48_000.0, 1.0);
         assert_eq!(r.comb_lengths()[0][0], 1215);
-        assert_eq!(r.comb_lengths()[1][0], ((1139.0f64 * 48_000.0 / 44_100.0).round()) as usize);
+        assert_eq!(
+            r.comb_lengths()[1][0],
+            ((1139.0f64 * 48_000.0 / 44_100.0).round()) as usize
+        );
     }
 
     #[test]
@@ -319,8 +324,14 @@ mod tests {
         let first = |ch: usize| out.iter().position(|f| f[ch] != 0.0).unwrap();
         assert_eq!(first(0), 1116);
         assert_eq!(first(1), 1139);
-        assert!(out.iter().any(|f| f[0] != f[1]), "left and right must differ");
-        let peak = out.iter().map(|f| f[0].abs().max(f[1].abs())).fold(0.0, f32::max);
+        assert!(
+            out.iter().any(|f| f[0] != f[1]),
+            "left and right must differ"
+        );
+        let peak = out
+            .iter()
+            .map(|f| f[0].abs().max(f[1].abs()))
+            .fold(0.0, f32::max);
         let tail = out[9 * fs..]
             .iter()
             .map(|f| f[0].abs().max(f[1].abs()))
@@ -334,7 +345,9 @@ mod tests {
         let mut seed = 5;
         let mut peak = 0.0f32;
         for _ in 0..(10 * 48_000 / 512) {
-            let mut block: Vec<Frame> = (0..512).map(|_| [noise(&mut seed), noise(&mut seed)]).collect();
+            let mut block: Vec<Frame> = (0..512)
+                .map(|_| [noise(&mut seed), noise(&mut seed)])
+                .collect();
             r.process(&mut block);
             for f in &block {
                 assert!(f[0].is_finite() && f[1].is_finite());

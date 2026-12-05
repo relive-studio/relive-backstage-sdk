@@ -68,7 +68,10 @@ impl Drop for DenormalGuard {
     }
 }
 
-#[cfg(all(any(target_arch = "x86", target_arch = "x86_64"), target_feature = "sse"))]
+#[cfg(all(
+    any(target_arch = "x86", target_arch = "x86_64"),
+    target_feature = "sse"
+))]
 mod imp {
     //! x86 / x86-64 SSE: MXCSR bit 15 (FTZ) and bit 6 (DAZ), Intel SDM vol. 1
     //! "MXCSR Control and Status Register" (SOURCES S14).
@@ -177,7 +180,10 @@ mod imp {
 }
 
 #[cfg(not(any(
-    all(any(target_arch = "x86", target_arch = "x86_64"), target_feature = "sse"),
+    all(
+        any(target_arch = "x86", target_arch = "x86_64"),
+        target_feature = "sse"
+    ),
     target_arch = "aarch64"
 )))]
 mod imp {
