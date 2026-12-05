@@ -1,0 +1,83 @@
+# ReLIVE Backstage
+
+Per-cue audio DSP for live playback, in Rust. Backstage is the effects engine of
+[ReLIVE Stage](https://github.com/relive-studio/relive-stage), and you can use it in any player that
+mixes cues or clips in real time.
+
+- **Gain, fade and pan that change every sample**, so fades and slider moves never "zipper". Fades
+  can start on an exact sample inside a block.
+- **Three-band EQ** (low shelf, mid peak, high shelf), built from the Audio EQ Cookbook formulas.
+- **Echo** with a fractional delay line, so changing the delay time doesn't click.
+- **Reverb** in the Schroeder/Moorer style with the public-domain Freeverb tuning.
+- **Real-time safe:** nothing on the audio path allocates, locks or blocks. Denormals are flushed in
+  hardware where the CPU supports it, and in software everywhere.
+- **Same output at any block size**, from 1 to 8192 frames.
+- No dependencies. Tested on Windows and Linux.
+
+Status: 0.1, not yet on crates.io. The API may change before 1.0.
+
+## Use it
+
+```toml
+[dependencies]
+relive-backstage = { git = "https://github.com/relive-studio/relive-backstage-sdk" }
+```
+
+```rust
+use relive_backstage::{CueEffects, CueParams, DenormalGuard, FadeCurve, Frame, GainPan};
+
+// When the cue is prepared (allocates).
+let params = CueParams { reverb_mix: 0.25, ..CueParams::NEUTRAL };
+let mut effects = CueEffects::new(48_000.0, &params);
+let mut gain_pan = GainPan::new(48_000.0, 1.0, 0.0);
+let mut block: Vec<Frame> = vec![[0.0, 0.0]; 256]; // filled by your decoder
+
+// In the audio callback (no allocation, locks or blocking).
+let _denormals = DenormalGuard::new();
+effects.process(&mut block);
+gain_pan.process(&mut block);
+
+// Fade out over two seconds; the echo and reverb tails fade with it.
+gain_pan.start_fade(0.0, 2000.0, FadeCurve::Decibel);
+```
+
+The crate documentation (`cargo doc --open`) covers the rest of the API.
+
+## How it is built
+
+Every behaviour is written down first, in the design notes in [`docs/design/`](docs/design), and
+each rule there has an ID (`E1`, `R8`, `C9`...). The code cites those IDs next to the lines that
+implement them, so you can go from a line of code to the reason for it, and back.
+
+| Design note | Module |
+|---|---|
+| [decibels.md](docs/design/decibels.md) | `decibels`: gain ↔ dB, silence floor |
+| [gain-ramp.md](docs/design/gain-ramp.md) | `gain_ramp`: per-sample ramps |
+| [eq.md](docs/design/eq.md) | `eq`: three-band EQ |
+| [delay-echo.md](docs/design/delay-echo.md) | `delay_echo`: delay line and echo |
+| [reverb.md](docs/design/reverb.md) | `reverb`: reverb |
+| [effects-chain.md](docs/design/effects-chain.md) | `effects_chain`: the chain, gain/fade/pan, real-time rules |
+
+Every rule cites public sources: papers, books, standards and public-domain code, listed in
+[sources.md](docs/design/sources.md). Backstage is a clean-room implementation; see
+[docs/provenance.md](docs/provenance.md).
+
+## Develop
+
+```sh
+cargo test
+cargo fmt --check
+cargo doc --no-deps
+```
+
+`tests/chain.rs` checks the whole chain (clicks, block-size independence, silence), and
+`tests/realtime.rs` checks the real-time rules. Contributors and coding agents: read
+[AGENTS.md](AGENTS.md) first.
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE). If you redistribute Backstage or a product that includes it, pass
+on the [NOTICE](NOTICE) file as section 4(d) of the licence asks: in your own NOTICE file, your
+documentation, or your credits.
+
+Outside contributions will open once a contributor agreement is in place.
