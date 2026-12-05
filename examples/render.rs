@@ -16,7 +16,7 @@
 //! Render a sound through the Backstage cue chain and write the result to a WAV file.
 //!
 //! ```sh
-//! cargo run --release --example render                     # synthesised demo clip
+//! cargo run --release --example render                     # the Westminster chime
 //! cargo run --release --example render -- in.wav           # your own sound
 //! cargo run --release --example render -- in.wav --out out.wav --reverb 0.5 --fade-ms 2000
 //! ```
@@ -35,7 +35,7 @@ use relive_backstage::{CueEffects, CueParams, DenormalGuard, FadeCurve, Frame, G
 const BLOCK: usize = 256;
 /// Seconds of silence appended, when there is no fade, so the echo and reverb tails are heard.
 const TAIL_SECONDS: f32 = 3.0;
-/// Sample rate of the synthesised demo clip.
+/// Sample rate of the synthesised chime.
 const DEMO_RATE: u32 = 48_000;
 
 const HELP: &str = "\
@@ -43,7 +43,7 @@ Render a sound through ReLIVE Backstage and write a WAV file.
 
 Usage: cargo run --release --example render -- [INPUT.wav] [options]
 
-Without INPUT, a short synthesised clip is used.
+Without INPUT, the Westminster chime (Big Ben, the Japanese school chime) is used.
 
 Options:
   --out FILE           output file (default: backstage-render.wav)
@@ -85,7 +85,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 
     let (sample_rate, mut frames) = match &options.input {
         Some(path) => read_wav(&fs::read(path).map_err(|e| format!("{path}: {e}"))?)?,
-        None => (DEMO_RATE, demo_clip(DEMO_RATE)),
+        None => (DEMO_RATE, westminster_chime(DEMO_RATE)),
     };
     let sound_len = frames.len();
     if options.fade_ms == 0.0 {
@@ -145,7 +145,7 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Option<Options>,
         input: None,
         output: "backstage-render.wav".to_string(),
         params: CueParams {
-            echo_ms: 375.0,
+            echo_ms: 350.0,
             echo_feedback: 0.35,
             echo_mix: 0.25,
             reverb_mix: 0.3,
@@ -188,22 +188,63 @@ fn parse_args(mut args: impl Iterator<Item = String>) -> Result<Option<Options>,
     Ok(Some(options))
 }
 
-/// A few plucked notes, short enough that the echo and reverb are easy to hear.
-fn demo_clip(sample_rate: u32) -> Vec<Frame> {
-    const NOTES_HZ: [f32; 6] = [220.0, 277.18, 329.63, 440.0, 329.63, 277.18];
-    const NOTE_SECONDS: f32 = 0.45;
+/// The Westminster Quarters (1793, public domain): the hour chime of Big Ben, also the school
+/// chime heard across Japan. Four phrases on four bells in E major, struck one beat apart, each
+/// bell left to ring under the next ones.
+fn westminster_chime(sample_rate: u32) -> Vec<Frame> {
+    const GS4: f32 = 415.30;
+    const FS4: f32 = 369.99;
+    const E4: f32 = 329.63;
+    const B3: f32 = 246.94;
+    const PHRASES: [[f32; 4]; 4] = [
+        [E4, GS4, FS4, B3],
+        [E4, FS4, GS4, E4],
+        [GS4, E4, FS4, B3],
+        [B3, FS4, GS4, E4],
+    ];
+    const BEAT_SECONDS: f32 = 0.7;
+    const RING_SECONDS: f32 = 3.0;
+    // A bell's partials: (frequency ratio, level, decay per second). The hum, prime, minor-third
+    // tierce, quint and nominal give the bell its colour; the higher ones die away first.
+    const PARTIALS: [(f32, f32, f32); 7] = [
+        (0.5, 0.35, 0.6),
+        (1.0, 1.0, 1.0),
+        (1.2, 0.45, 1.6),
+        (1.5, 0.25, 2.0),
+        (2.0, 0.35, 2.5),
+        (2.66, 0.15, 3.5),
+        (3.0, 0.1, 4.5),
+    ];
+
     let rate = sample_rate as f32;
-    let note_len = (NOTE_SECONDS * rate) as usize;
-    let mut frames = vec![[0.0; 2]; note_len * NOTES_HZ.len()];
-    for (index, freq) in NOTES_HZ.iter().enumerate() {
-        let notes = &mut frames[index * note_len..(index + 1) * note_len];
-        for (n, frame) in notes.iter_mut().enumerate() {
+    let beat = (BEAT_SECONDS * rate) as usize;
+    let ring = (RING_SECONDS * rate) as usize;
+    // Each phrase is four strikes and a one-beat rest.
+    let strikes: Vec<(usize, f32)> = PHRASES
+        .iter()
+        .enumerate()
+        .flat_map(|(phrase, notes)| {
+            notes
+                .iter()
+                .enumerate()
+                .map(move |(note, &freq)| ((phrase * 5 + note) * beat, freq))
+        })
+        .collect();
+    let last_strike = strikes.last().map_or(0, |&(at, _)| at);
+    let mut frames = vec![[0.0; 2]; last_strike + ring];
+    for &(at, freq) in &strikes {
+        for (n, frame) in frames[at..at + ring].iter_mut().enumerate() {
             let t = n as f32 / rate;
-            let phase = std::f32::consts::TAU * freq * t;
-            // A bright attack that decays: fundamental plus two quieter overtones.
-            let tone = phase.sin() + 0.4 * (2.0 * phase).sin() + 0.2 * (3.0 * phase).sin();
-            let sample = 0.3 * tone * (-6.0 * t).exp();
-            *frame = [sample, sample];
+            let attack = (t / 0.002).min(1.0); // 2 ms, so the strike does not click
+            let tone: f32 = PARTIALS
+                .iter()
+                .map(|&(ratio, level, decay)| {
+                    level * (-decay * t).exp() * (std::f32::consts::TAU * freq * ratio * t).sin()
+                })
+                .sum();
+            let sample = 0.12 * attack * tone;
+            frame[0] += sample;
+            frame[1] += sample;
         }
     }
     frames

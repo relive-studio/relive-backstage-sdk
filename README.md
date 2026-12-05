@@ -59,8 +59,8 @@ cd relive-backstage-sdk
 cargo run --release --example render
 ```
 
-That writes `backstage-render.wav`: a few plucked notes with echo and reverb. Try your own sound
-and settings:
+That writes `backstage-render.wav`: the Westminster chime (Big Ben's bells, also the school chime
+heard across Japan) with echo and reverb. Try your own sound and settings:
 
 ```sh
 cargo run --release --example render -- my-sound.wav --out processed.wav --reverb 0.5 --high -6
