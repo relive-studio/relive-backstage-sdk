@@ -200,7 +200,7 @@ impl GainPan {
         }
         for frame in block.iter_mut() {
             let g = (self.volume.next_f64() * self.fade.next_f64()) as f32;
-            let p = self.pan.next();
+            let p = self.pan.next_value();
             *frame = pan_frame([frame[0] * g, frame[1] * g], p);
         }
     }

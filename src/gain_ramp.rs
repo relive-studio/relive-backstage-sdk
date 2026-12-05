@@ -83,7 +83,7 @@ impl Ramp {
         self.kind
     }
 
-    /// The current value (the value most recently returned by [`next`](Self::next)).
+    /// The current value (the value most recently returned by [`next_value`](Self::next_value)).
     ///
     /// Note: right after a multiplicative ramp up from 0 is started, this reports the
     /// −80 dB floor it starts from (R3) until the first sample is produced.
@@ -195,7 +195,7 @@ impl Ramp {
 
     /// Produce the value for the next sample.
     #[inline]
-    pub fn next(&mut self) -> f32 {
+    pub fn next_value(&mut self) -> f32 {
         self.next_f64() as f32
     }
 
@@ -262,10 +262,10 @@ mod tests {
     fn linear_quarter_steps() {
         let mut r = Ramp::linear(0.0);
         r.set_target(1.0, 4);
-        let v: Vec<f32> = (0..4).map(|_| r.next()).collect();
+        let v: Vec<f32> = (0..4).map(|_| r.next_value()).collect();
         assert_eq!(v, vec![0.25, 0.5, 0.75, 1.0]);
         assert!(r.is_settled());
-        assert_eq!(r.next(), 1.0);
+        assert_eq!(r.next_value(), 1.0);
     }
 
     #[test]
@@ -274,7 +274,7 @@ mod tests {
         r.set_target(0.01, 2);
         // The target is the f32 0.01 (≈ 0.0099999998 in f64), so allow f32 precision.
         assert!((r.next_f64() - 0.1).abs() < 1e-7);
-        assert_eq!(r.next(), 0.01);
+        assert_eq!(r.next_value(), 0.01);
         assert!(r.is_settled());
     }
 
@@ -288,7 +288,7 @@ mod tests {
         }
         let expect = RAMP_FLOOR_GAIN.powf(99.0 / 100.0);
         assert!((last - expect).abs() < 1e-12, "{last} vs {expect}");
-        assert_eq!(r.next(), 0.0);
+        assert_eq!(r.next_value(), 0.0);
         assert!(r.is_settled());
     }
 
@@ -299,9 +299,9 @@ mod tests {
         let first = r.next_f64();
         let expect = RAMP_FLOOR_GAIN * (1.0 / RAMP_FLOOR_GAIN).powf(0.25);
         assert!((first - expect).abs() < 1e-12);
-        r.next();
-        r.next();
-        assert_eq!(r.next(), 1.0);
+        r.next_value();
+        r.next_value();
+        assert_eq!(r.next_value(), 1.0);
     }
 
     #[test]
@@ -309,9 +309,9 @@ mod tests {
         let mut r = Ramp::multiplicative(0.0);
         r.restart(0.0, 3);
         assert!(!r.is_settled());
-        assert_eq!(r.next(), 0.0);
-        assert_eq!(r.next(), 0.0);
-        assert_eq!(r.next(), 0.0);
+        assert_eq!(r.next_value(), 0.0);
+        assert_eq!(r.next_value(), 0.0);
+        assert_eq!(r.next_value(), 0.0);
         assert!(r.is_settled());
     }
 
@@ -321,11 +321,11 @@ mod tests {
         r.set_target(1.0, 100);
         let mut last = 0.0;
         for _ in 0..50 {
-            last = r.next();
+            last = r.next_value();
         }
         r.set_target(-1.0, 100);
         let new_step = (-1.0 - last) / 100.0;
-        let first = r.next();
+        let first = r.next_value();
         assert!((first - last).abs() <= new_step.abs() + 1e-6);
     }
 
@@ -333,7 +333,7 @@ mod tests {
     fn same_target_does_not_restart() {
         let mut r = Ramp::linear(0.0);
         r.set_target(1.0, 10);
-        r.next();
+        r.next_value();
         r.set_target(1.0, 10);
         assert_eq!(r.remaining(), 9);
     }
@@ -363,7 +363,7 @@ mod tests {
             a.set_target(2.0, 1000);
             b.set_target(2.0, 1000);
             for _ in 0..300 {
-                a.next();
+                a.next_value();
             }
             b.advance(300);
             assert!((a.value_f64() - b.value_f64()).abs() < 1e-9);

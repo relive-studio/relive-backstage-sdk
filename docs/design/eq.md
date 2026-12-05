@@ -15,7 +15,7 @@ EQ Cookbook formulas [S3].
 | Band | Cookbook type | Centre / corner `f0` | Shape | Cue field |
 |---|---|---|---|---|
 | Low | low shelf | 100 Hz | shelf slope `S = 1` | `eq_low_db` |
-| Mid | peaking EQ | 1000 Hz | `Q = 0.7071` (about 1.9 octaves) | `eq_mid_db` |
+| Mid | peaking EQ | 1000 Hz | `Q = 1/√2 ≈ 0.7071` (about 1.9 octaves) | `eq_mid_db` |
 | High | high shelf | 8000 Hz | shelf slope `S = 1` | `eq_high_db` |
 
 The frequencies and shapes are fixed. The user sets only the gains.

@@ -35,7 +35,7 @@ pub const LOW_SHELF_HZ: f64 = 100.0;
 /// Mid peak centre frequency in Hz (band layout).
 pub const MID_PEAK_HZ: f64 = 1000.0;
 /// Mid peak Q (band layout).
-pub const MID_PEAK_Q: f64 = 0.7071;
+pub const MID_PEAK_Q: f64 = std::f64::consts::FRAC_1_SQRT_2;
 /// High shelf corner frequency in Hz (band layout).
 pub const HIGH_SHELF_HZ: f64 = 8000.0;
 /// Shelf slope `S` of both shelves (band layout).

@@ -27,7 +27,7 @@ pub const SILENCE_GAIN: f32 = 1e-5;
 const DB_TO_LN: f32 = 0.115_129_255;
 
 /// `20/ln(10)`, so that `20·log10(g) = ln(g) · K` (D5).
-const LN_TO_DB: f32 = 8.685_889_6;
+const LN_TO_DB: f32 = 8.685_889;
 
 /// Decibels to linear gain (D1–D3).
 ///

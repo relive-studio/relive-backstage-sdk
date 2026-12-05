@@ -238,8 +238,8 @@ impl Reverb {
         let damp = self.damp;
         let damp_inv = 1.0 - damp;
         for frame in block.iter_mut() {
-            let m = self.mix.next();
-            let input = (frame[0] + frame[1]) * INPUT_GAIN * self.input_gain.next();
+            let m = self.mix.next_value();
+            let input = (frame[0] + frame[1]) * INPUT_GAIN * self.input_gain.next_value();
             for ch in 0..2 {
                 let mut acc = 0.0f32;
                 for comb in &mut self.combs[ch] {

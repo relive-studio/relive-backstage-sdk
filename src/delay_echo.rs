@@ -294,10 +294,10 @@ impl Echo {
             return;
         }
         for frame in block.iter_mut() {
-            let fb = self.feedback.next();
-            let m = self.mix.next();
-            let c = if self.xfading { self.xfade.next() } else { 0.0 };
-            let g_in = self.input_gain.next();
+            let fb = self.feedback.next_value();
+            let m = self.mix.next_value();
+            let c = if self.xfading { self.xfade.next_value() } else { 0.0 };
+            let g_in = self.input_gain.next_value();
             for (ch, sample) in frame.iter_mut().enumerate() {
                 let line = &mut self.lines[ch];
                 let mut d = if self.xfading {
