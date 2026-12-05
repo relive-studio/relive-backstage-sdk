@@ -24,7 +24,7 @@ Status: 0.1, not yet on crates.io. The API may change before 1.0.
 
 ```toml
 [dependencies]
-relive-backstage = { git = "https://github.com/relive-studio/relive-backstage-sdk" }
+relive-backstage = { git = "https://github.com/relive-studio/relive-backstage-sdk", tag = "v0.1.0" }
 ```
 
 ```rust
@@ -66,16 +66,34 @@ Every rule cites public sources: papers, books, standards and public-domain code
 [sources.md](docs/design/sources.md). Backstage is a clean-room implementation; see
 [docs/provenance.md](docs/provenance.md).
 
-## Develop
+## Build from source
 
-```sh
-cargo test
-cargo fmt --check
-cargo doc --no-deps
-```
+Backstage is a library: building it produces a Rust crate, not a program to run. To use it in
+your project, add the dependency shown in [Use it](#use-it) and Cargo builds it for you. To build
+and test it on its own:
+
+1. Install Rust (stable) with [rustup](https://rustup.rs). Nothing else is needed: no system
+   libraries, no C compiler, no other tools.
+2. Get the code and build it:
+
+   ```sh
+   git clone https://github.com/relive-studio/relive-backstage-sdk
+   cd relive-backstage-sdk
+   cargo build --release
+   ```
+
+3. Run the tests and build the API documentation:
+
+   ```sh
+   cargo test
+   cargo doc --no-deps --open
+   ```
+
+CI builds and tests every change on Linux and Windows (x86-64) and on macOS (Apple silicon).
 
 `tests/chain.rs` checks the whole chain (clicks, block-size independence, silence), and
-`tests/realtime.rs` checks the real-time rules. Contributors and coding agents: read
+`tests/realtime.rs` checks the real-time rules. Before sending a change, also run
+`cargo fmt --check` and `cargo clippy --all-targets`. Contributors and coding agents: read
 [AGENTS.md](AGENTS.md) first.
 
 ## Contributors
