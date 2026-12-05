@@ -47,6 +47,31 @@ gain_pan.start_fade(0.0, 2000.0, FadeCurve::Decibel);
 
 The crate documentation (`cargo doc --open`) covers the rest of the API.
 
+## Try it
+
+Backstage is a library, so it has no program of its own to run. To hear what it does, run the
+example: it renders a sound through the effects chain and writes a WAV file. You only need Rust
+(see [Build from source](#build-from-source)).
+
+```sh
+git clone https://github.com/relive-studio/relive-backstage-sdk
+cd relive-backstage-sdk
+cargo run --release --example render
+```
+
+That writes `backstage-render.wav`: a few plucked notes with echo and reverb. Try your own sound
+and settings:
+
+```sh
+cargo run --release --example render -- my-sound.wav --out processed.wav --reverb 0.5 --high -6
+cargo run --release --example render -- my-sound.wav --fade-ms 2000
+cargo run --release --example render -- --help
+```
+
+The input can be a 16, 24 or 32-bit integer WAV or a 32-bit float WAV, mono or stereo, at any
+sample rate. The code is in [`examples/render.rs`](examples/render.rs) and shows the whole host
+side: preparing a cue, processing it block by block, and starting a fade on an exact sample.
+
 ## How it is built
 
 Every behaviour is written down first, in the design notes in [`docs/design/`](docs/design), and
