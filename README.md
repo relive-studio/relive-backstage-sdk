@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="ReLIVE logo" width="320"></p>
+
 # ReLIVE Backstage
 
 [![CI](https://github.com/relive-studio/relive-backstage-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/relive-studio/relive-backstage-sdk/actions/workflows/ci.yml)
