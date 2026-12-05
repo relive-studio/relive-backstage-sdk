@@ -89,7 +89,10 @@ fn run() -> Result<(), Box<dyn Error>> {
     };
     let sound_len = frames.len();
     if options.fade_ms == 0.0 {
-        frames.resize(sound_len + (TAIL_SECONDS * sample_rate as f32) as usize, [0.0; 2]);
+        frames.resize(
+            sound_len + (TAIL_SECONDS * sample_rate as f32) as usize,
+            [0.0; 2],
+        );
     }
 
     let rate = sample_rate as f32;
@@ -237,7 +240,9 @@ fn read_wav(bytes: &[u8]) -> Result<(u32, Vec<Frame>), String> {
         tag = u16_at(format, 24); // WAVE_FORMAT_EXTENSIBLE: the real format is in the sub-format
     }
     if !(1..=2).contains(&channels) {
-        return Err(format!("{channels} channels: only mono and stereo are supported"));
+        return Err(format!(
+            "{channels} channels: only mono and stereo are supported"
+        ));
     }
     let decode: fn(&[u8]) -> f32 = match (tag, bits) {
         (1, 16) => |b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32_768.0,
@@ -251,7 +256,11 @@ fn read_wav(bytes: &[u8]) -> Result<(u32, Vec<Frame>), String> {
         .chunks_exact(width * channels)
         .map(|frame| {
             let left = decode(&frame[..width]);
-            let right = if channels == 2 { decode(&frame[width..]) } else { left };
+            let right = if channels == 2 {
+                decode(&frame[width..])
+            } else {
+                left
+            };
             [left, right]
         })
         .collect();
