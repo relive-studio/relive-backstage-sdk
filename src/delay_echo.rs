@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 illyacordoba
+// Copyright 2026 illyacordoba and Foneet
 // Part of ReLIVE Backstage: https://github.com/relive-studio/relive-backstage-sdk
 // See LICENSE and NOTICE.
 //

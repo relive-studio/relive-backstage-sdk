@@ -78,6 +78,11 @@ cargo doc --no-deps
 `tests/realtime.rs` checks the real-time rules. Contributors and coding agents: read
 [AGENTS.md](AGENTS.md) first.
 
+## Contributors
+
+- [illyacordoba](https://github.com/illyacordoba)
+- [Foneet](https://github.com/Foneet)
+
 ## Licence
 
 Apache-2.0, see [LICENSE](LICENSE). If you redistribute Backstage or a product that includes it, pass
