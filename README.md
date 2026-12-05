@@ -1,5 +1,7 @@
 # ReLIVE Backstage
 
+[![CI](https://github.com/relive-studio/relive-backstage-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/relive-studio/relive-backstage-sdk/actions/workflows/ci.yml)
+
 Per-cue audio DSP for live playback, in Rust. Backstage is the effects engine of
 [ReLIVE Stage](https://github.com/relive-studio/relive-stage), and you can use it in any player that
 mixes cues or clips in real time.
